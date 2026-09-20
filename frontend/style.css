@@ -1,0 +1,151 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+
+header {
+    background: #2563eb;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+
+header h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+
+main {
+    width: 90%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+
+.project-box,
+.results {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+
+.project-box h2,
+.results h2 {
+    margin-bottom: 20px;
+}
+
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+input,
+textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+
+button:hover {
+    background: #1d4ed8;
+}
+
+
+.hint {
+    font-size: 13px;
+    color: #777;
+}
+
+
+.skill {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #1e3a8a;
+    padding: 7px 12px;
+    border-radius: 20px;
+    margin: 5px;
+}
+
+
+.student-card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+
+.student-card h3 {
+    margin-bottom: 8px;
+}
+
+
+.match {
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+
+.achievement {
+    margin: 6px 0;
+}
+
+
+.invite-buttons {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+
+.invite-buttons button {
+    background: #16a34a;
+}
+
+
+.invite-buttons button.email {
+    background: #7c3aed;
+}
+
+
+#skillsSection,
+#studentsSection {
+    display: none;
+}

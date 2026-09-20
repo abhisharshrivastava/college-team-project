@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Project Team Finder</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>Project Team Finder</h1>
+
+    <p>
+        Find students with the skills you need
+    </p>
+
+</header>
+
+
+<main>
+
+
+<section class="project-box">
+
+    <h2>Enter Project Details</h2>
+
+
+    <form id="projectForm">
+
+
+        <label>
+            Project Name
+        </label>
+
+        <input
+            type="text"
+            id="projectName"
+            placeholder="Example: AI Attendance System"
+            required
+        >
+
+
+        <label>
+            Project Description
+        </label>
+
+        <textarea
+            id="projectDescription"
+            placeholder="Describe your project..."
+            required
+        ></textarea>
+
+
+        <label>
+            Required Skills
+        </label>
+
+        <input
+            type="text"
+            id="skills"
+            placeholder="Python, Machine Learning, React"
+            required
+        >
+
+        <p class="hint">
+            Enter skills separated by commas.
+        </p>
+
+
+        <button type="submit">
+            Find Team Members
+        </button>
+
+
+    </form>
+
+</section>
+
+
+
+<section id="skillsSection"
+         class="results">
+
+    <h2>Required Skills</h2>
+
+    <div id="requiredSkills"></div>
+
+</section>
+
+
+
+<section id="studentsSection"
+         class="results">
+
+    <h2>Matching Students</h2>
+
+    <div id="studentsContainer"></div>
+
+</section>
+
+
+</main>
+
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
