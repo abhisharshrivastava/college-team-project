@@ -1,1 +1,1 @@
-#skillsync
+#skillSync
