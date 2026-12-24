@@ -1,151 +1,1049 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Invitations - College Team Finder</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        /* =========================================
+           INVITATIONS PAGE
+           ========================================= */
+
+        .invitation-container {
+            width: 92%;
+            max-width: 900px;
+
+            margin: 50px auto;
+
+            padding: 10px 0 60px;
+        }
+
+
+        .invitation-header {
+            text-align: center;
+
+            margin-bottom: 35px;
+        }
+
+
+        .invitation-header h1 {
+            font-size: 34px;
+
+            color: #20263b;
+
+            margin-bottom: 8px;
+        }
+
+
+        .invitation-header p {
+            color: #7a8191;
+
+            font-size: 15px;
+        }
+
+
+        /* =========================================
+           MESSAGE
+           ========================================= */
+
+        .message {
+            text-align: center;
+
+            color: #697184;
+
+            font-size: 16px;
+
+            margin-bottom: 25px;
+        }
+
+
+        /* =========================================
+           INVITATION CARD
+           ========================================= */
+
+        .invitation-card {
+            background: rgba(255, 255, 255, 0.97);
+
+            border: 1px solid #edf0f6;
+
+            border-radius: 18px;
+
+            padding: 25px;
+
+            margin-bottom: 20px;
+
+            box-shadow:
+                0 15px 35px rgba(39, 45, 78, 0.09);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .invitation-card:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 20px 40px rgba(39, 45, 78, 0.13);
+        }
+
+
+        .invitation-card h3 {
+            color: #252b63;
+
+            font-size: 21px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .invitation-card p {
+            color: #697184;
+
+            font-size: 14px;
+
+            margin: 8px 0;
+
+            line-height: 1.6;
+        }
+
+
+        .invitation-card strong {
+            color: #3e465b;
+        }
+
+
+        /* =========================================
+           STATUS
+           ========================================= */
+
+        .invitation-card p:last-of-type {
+            margin-top: 15px;
+
+            padding: 9px 13px;
+
+            width: fit-content;
+
+            border-radius: 20px;
+
+            background: #f0efff;
+
+            color: #5c5edb;
+
+            font-weight: 700;
+        }
+
+
+        /* =========================================
+           BUTTONS
+           ========================================= */
+
+        .invitation-card div {
+            margin-top: 20px;
+        }
+
+
+        .invitation-card button {
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 11px 20px;
+
+            margin-right: 10px;
+
+            cursor: pointer;
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            color: white;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .invitation-card button:hover {
+            transform: translateY(-2px);
+        }
+
+
+        .accept-btn {
+            background: linear-gradient(
+                135deg,
+                #1fa774,
+                #28bd83
+            );
+
+            box-shadow:
+                0 7px 16px rgba(31, 167, 116, 0.20);
+        }
+
+
+        .accept-btn:hover {
+            box-shadow:
+                0 10px 20px rgba(31, 167, 116, 0.30);
+        }
+
+
+        .reject-btn {
+            background: linear-gradient(
+                135deg,
+                #df5c68,
+                #ee6b76
+            );
+
+            box-shadow:
+                0 7px 16px rgba(223, 92, 104, 0.20);
+        }
+
+
+        .reject-btn:hover {
+            box-shadow:
+                0 10px 20px rgba(223, 92, 104, 0.30);
+        }
+
+
+        /* =========================================
+           MOBILE
+           ========================================= */
+
+        @media (max-width: 600px) {
+
+            .invitation-container {
+                width: 90%;
+
+                margin-top: 35px;
+            }
+
+
+            .invitation-header h1 {
+                font-size: 28px;
+            }
+
+
+            .invitation-card {
+                padding: 20px;
+            }
+
+
+            .invitation-card button {
+                margin-bottom: 8px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<nav class="navbar">
+
+    <div class="logo">
+        College Team Finder
+    </div>
+
+    <div class="nav-links">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="profile.html">
+            Profile
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </div>
+
+</nav>
+
+
+<div class="invitation-container">
+
+
+    <div class="invitation-header">
+
+        <h1>
+            My Invitations
+        </h1>
+
+        <p>
+            Project invitations from other students
+        </p>
+
+    </div>
+
+
+    <div id="message" class="message">
+        Loading invitations...
+    </div>
+
+
+    <div id="invitations"></div>
+
+
+</div>
+
+
+<script>
+
+
+// =========================================
+// GET LOGGED-IN STUDENT
+// =========================================
+
+function getStudent() {
+
+    const studentData =
+        localStorage.getItem("student");
+
+
+    if (!studentData) {
+
+        return null;
+
+    }
+
+
+    try {
+
+        return JSON.parse(studentData);
+
+    } catch (error) {
+
+        console.error(
+            "Invalid student data:",
+            error
+        );
+
+        return null;
+
+    }
+
 }
 
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    color: #222;
+
+// =========================================
+// LOAD INVITATIONS
+// =========================================
+
+async function loadInvitations() {
+
+    const student =
+        getStudent();
+
+
+    console.log(
+        "Logged in student:",
+        student
+    );
+
+
+    alert(
+        "Logged in student ID: " +
+        (student ? student.id : "NO STUDENT")
+    );
+
+
+    if (!student || !student.id) {
+
+        document.getElementById("message").innerHTML =
+            "Please login first.";
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/invitations/${student.id}`
+            );
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "Invitation response:",
+            data
+        );
+
+
+        if (!data.success) {
+
+            document.getElementById("message").innerHTML =
+                data.message ||
+                "Could not load invitations.";
+
+            return;
+
+        }
+
+
+        displayInvitations(
+            data.invitations
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Invitation error:",
+            error
+        );
+
+
+        document.getElementById("message").innerHTML =
+            "Could not connect to server.";
+
+    }
+
 }
 
 
-header {
-    background: #2563eb;
-    color: white;
-    text-align: center;
-    padding: 35px 20px;
+
+// =========================================
+// DISPLAY INVITATIONS
+// =========================================
+
+function displayInvitations(invitations) {
+
+    const message =
+        document.getElementById("message");
+
+
+    const container =
+        document.getElementById("invitations");
+
+
+    if (
+        !invitations ||
+        invitations.length === 0
+    ) {
+
+        message.innerHTML =
+            "No invitations yet.";
+
+
+        container.innerHTML =
+            "";
+
+        return;
+
+    }
+
+
+    message.innerHTML =
+        `You have ${invitations.length} invitation(s).`;
+
+
+    container.innerHTML =
+        "";
+
+
+    invitations.forEach(
+        invitation => {
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "invitation-card";
+
+
+            let buttons =
+                "";
+
+
+            if (
+                invitation.status &&
+                invitation.status.toLowerCase() ===
+                "pending"
+            ) {
+
+                buttons = `
+
+                    <button
+                        class="accept-btn"
+                        onclick="updateInvitation(
+                            ${invitation.id},
+                            'Accepted'
+                        )">
+
+                        Accept
+
+                    </button>
+
+
+                    <button
+                        class="reject-btn"
+                        onclick="updateInvitation(
+                            ${invitation.id},
+                            'Rejected'
+                        )">
+
+                        Reject
+
+                    </button>
+
+                `;
+
+            }
+
+
+            card.innerHTML = `
+
+                <h3>
+                    ${invitation.project_name}
+                </h3>
+
+
+                <p>
+                    ${invitation.description || ""}
+                </p>
+
+
+                <p>
+                    <strong>
+                        Invited by:
+                    </strong>
+
+                    ${invitation.sender_name}
+                </p>
+
+
+                <p>
+                    <strong>
+                        Email:
+                    </strong>
+
+                    ${invitation.sender_email}
+                </p>
+
+
+                <p>
+                    <strong>
+                        Status:
+                    </strong>
+
+                    ${invitation.status}
+                </p>
+
+
+                <div>
+                    ${buttons}
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
 }
 
 
-header h1 {
-    font-size: 36px;
-    margin-bottom: 10px;
+
+// =========================================
+// ACCEPT / REJECT
+// =========================================
+
+async function updateInvitation(
+    invitationId,
+    status
+) {
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/invitations/${invitationId}`,
+                {
+
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: status
+                    })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        alert(
+            data.message
+        );
+
+
+        if (data.success) {
+
+            loadInvitations();
+
+        }
+
+
+    } catch (error) {
+
+        console.error(
+            "Update error:",
+            error
+        );
+
+
+        alert(
+            "Could not update invitation."
+        );
+
+    }
+
 }
 
 
-main {
-    width: 90%;
-    max-width: 1000px;
-    margin: 30px auto;
+
+// =========================================
+// START
+// =========================================
+
+loadInvitations();
+
+</script>
+
+
+</body>
+</html>
+```
+```css
+/* =========================================
+   PROJECT PAGE
+   ========================================= */
+
+.project-page-container {
+    width: 92%;
+    max-width: 900px;
+    margin: 50px auto;
 }
 
 
-.project-box,
-.results {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    margin-bottom: 25px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+/* =========================================
+   PROJECT FORM
+   ========================================= */
+
+.form-card h2 {
+    color: #20263b;
 }
 
+#skillsBox {
+    margin-top: 25px !important;
 
-.project-box h2,
-.results h2 {
-    margin-bottom: 20px;
-}
-
-
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-
-input,
-textarea {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
-
-textarea {
-    min-height: 120px;
-    resize: vertical;
-}
-
-
-button {
-    padding: 12px 18px;
-    border: none;
-    border-radius: 6px;
-    background: #2563eb;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-
-button:hover {
-    background: #1d4ed8;
-}
-
-
-.hint {
-    font-size: 13px;
-    color: #777;
-}
-
-
-.skill {
-    display: inline-block;
-    background: #e0e7ff;
-    color: #1e3a8a;
-    padding: 7px 12px;
-    border-radius: 20px;
-    margin: 5px;
-}
-
-
-.student-card {
-    border: 1px solid #ddd;
-    border-radius: 10px;
     padding: 20px;
-    margin-bottom: 15px;
+
+    background: #fafbff;
+
+    border: 1px solid #edf0f6;
+
+    border-radius: 15px;
+}
+
+#skillsBox label {
+    margin-top: 0;
+}
+
+#skillsBox textarea {
+    background: white;
+}
+
+#skillsBox p {
+    color: #7a8191;
+    margin-top: 8px;
 }
 
 
-.student-card h3 {
+/* =========================================
+   PROJECT MESSAGE
+   ========================================= */
+
+#projectMessage {
+    text-align: center;
+
+    margin-top: 18px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TEAM SECTION
+   ========================================= */
+
+#teamSection {
+    width: 100%;
+    min-height: auto;
+
+    padding-top: 0;
+}
+
+#teamSection .form-card {
+    max-width: 900px;
+}
+
+#teamSection h2 {
+    font-size: 26px;
+    color: #20263b;
     margin-bottom: 8px;
 }
 
-
-.match {
-    font-weight: bold;
-    margin: 10px 0;
+#teamSection .form-card > p {
+    color: #7a8191;
+    font-size: 14px;
+    margin-bottom: 25px;
 }
 
 
-.achievement {
+/* =========================================
+   TEAM MESSAGE
+   ========================================= */
+
+#teamMessage {
+    text-align: center;
+
+    color: #697184;
+
+    font-size: 15px;
+
+    margin: 15px 0;
+}
+
+
+/* =========================================
+   TEAM MEMBER CARDS
+   ========================================= */
+
+.team-member-card {
+    padding: 20px;
+
+    margin-top: 15px;
+
+    border-radius: 15px;
+
+    background: #fafbff;
+
+    border: 1px solid #edf0f6;
+
+    transition: 0.2s ease;
+}
+
+.team-member-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 25px rgba(39, 45, 78, 0.08);
+}
+
+.team-member-card h3 {
+    color: #252b63;
+
+    font-size: 19px;
+
+    margin-bottom: 10px;
+}
+
+.team-member-card p {
+    color: #697184;
+
+    font-size: 14px;
+
     margin: 6px 0;
 }
 
-
-.invite-buttons {
-    margin-top: 15px;
-    display: flex;
-    gap: 10px;
+.team-member-card strong {
+    color: #3e465b;
 }
 
 
-.invite-buttons button {
-    background: #16a34a;
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .form-container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .form-card {
+        padding: 25px 20px;
+    }
+
+    #teamSection .form-card {
+        padding: 22px 18px;
+    }
+
+}
+```/* =========================================
+CREATE PROJECT PAGE
+========================================= */
+
+.form-container {
+width: 100%;
+max-width: 850px;
+margin: 50px auto;
+padding: 0 20px;
+box-sizing: border-box;
 }
 
-
-.invite-buttons button.email {
-    background: #7c3aed;
+.form-card {
+background: #ffffff;
+padding: 40px;
+border-radius: 20px;
+box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+border: 1px solid #e8edf5;
 }
 
-
-#skillsSection,
-#studentsSection {
-    display: none;
+.form-card h1 {
+margin: 0 0 10px;
+font-size: 32px;
+color: #172033;
+text-align: center;
 }
+
+.form-card h2 {
+margin-bottom: 10px;
+font-size: 28px;
+color: #172033;
+}
+
+.form-subtitle {
+text-align: center;
+color: #6b7280;
+margin-bottom: 32px;
+font-size: 15px;
+}
+
+/* Labels */
+
+.form-card label {
+display: block;
+margin: 20px 0 8px;
+font-weight: 600;
+color: #273449;
+}
+
+/* Inputs */
+
+.form-card input,
+.form-card textarea {
+width: 100%;
+box-sizing: border-box;
+padding: 14px 16px;
+border: 1px solid #d8deea;
+border-radius: 10px;
+font-size: 15px;
+font-family: inherit;
+background: #fafbfe;
+outline: none;
+transition: 0.2s ease;
+}
+
+.form-card input:focus,
+.form-card textarea:focus {
+border-color: #6366f1;
+background: #ffffff;
+box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.form-card textarea {
+resize: vertical;
+min-height: 120px;
+}
+
+/* Buttons */
+
+.form-card .btn {
+border: none;
+border-radius: 10px;
+padding: 14px 20px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+color: white;
+background: linear-gradient(135deg, #6366f1, #8b5cf6);
+transition: 0.2s ease;
+}
+
+.form-card .btn:hover {
+transform: translateY(-2px);
+box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+}
+
+.form-card .full-btn {
+width: 100%;
+margin-top: 20px;
+}
+
+/* Recommended skills */
+
+#skillsBox {
+margin-top: 25px !important;
+padding: 22px;
+background: #f7f7ff;
+border: 1px solid #e2e3ff;
+border-radius: 14px;
+}
+
+#skillsBox label {
+margin-top: 0;
+color: #4f46e5;
+font-size: 17px;
+}
+
+#skillsBox p {
+color: #6b7280;
+margin: 10px 0 0;
+}
+
+/* Success / Error message */
+
+#projectMessage {
+margin-top: 20px;
+text-align: center;
+font-weight: 600;
+min-height: 22px;
+}
+
+/* =========================================
+PROJECT TEAM
+========================================= */
+
+#teamSection {
+max-width: 850px;
+margin-top: 20px;
+}
+
+#teamSection .form-card {
+padding: 35px;
+}
+
+#teamSection > .form-card > p {
+color: #6b7280;
+margin-bottom: 20px;
+}
+
+#teamMessage {
+padding: 14px;
+border-radius: 10px;
+background: #f5f7fb;
+color: #596579;
+margin-bottom: 15px;
+}
+
+/* Team cards */
+
+#teamMembers > div {
+padding: 20px !important;
+margin-top: 15px !important;
+border-radius: 14px !important;
+background: #ffffff !important;
+border: 1px solid #e3e8f0;
+box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+transition: 0.2s ease;
+}
+
+#teamMembers > div:hover {
+transform: translateY(-2px);
+box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+#teamMembers h3 {
+margin: 0 0 15px;
+color: #4f46e5;
+font-size: 20px;
+}
+
+#teamMembers p {
+margin: 8px 0;
+color: #4b5563;
+line-height: 1.5;
+}
+
+#teamMembers strong {
+color: #1f2937;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+```
+.form-container {
+    margin: 30px auto;
+    padding: 0 12px;
+}
+
+.form-card {
+    padding: 25px 20px;
+    border-radius: 15px;
+}
+
+.form-card h1 {
+    font-size: 26px;
+}
+
+.form-card h2 {
+    font-size: 23px;
+}
+
+#skillsBox {
+    padding: 18px;
+}
+
+#teamSection .form-card {
+    padding: 25px 20px;
+}
+```
+
+}
+

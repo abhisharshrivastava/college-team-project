@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register - College Team Finder</title>
+
+    <link rel="stylesheet" href="style2.css">
+</head>
+
+<body class="registration-page">
+
+    <nav class="navbar">
+
+        <div class="logo">
+            College Team Finder
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="login.html">Login</a>
+        </div>
+
+    </nav>
+
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h1>Create Account</h1>
+
+            <p class="form-subtitle">
+                Register as a college student
+            </p>
+
+            <form id="registerForm">
+
+                <label>Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter your name"
+                    required
+                >
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label>Branch</label>
+
+                <input
+                    type="text"
+                    id="branch"
+                    placeholder="Example: CSE"
+                    required
+                >
+
+                <label>Year</label>
+
+                <select id="year" required>
+
+                    <option value="">
+                        Select Year
+                    </option>
+
+                    <option value="1">1st Year</option>
+                    <option value="2">2nd Year</option>
+                    <option value="3">3rd Year</option>
+                    <option value="4">4th Year</option>
+
+                </select>
+
+                <label>Skills</label>
+
+                <textarea
+                    id="skills"
+                    placeholder="Example: C++, HTML, CSS, JavaScript, MySQL"
+                ></textarea>
+
+                <label>Achievements</label>
+
+                <textarea
+                    id="achievements"
+                    placeholder="Example: Hackathon participant"
+                ></textarea>
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create password"
+                    required
+                >
+
+                <button
+                    type="submit"
+                    class="btn full-btn"
+                >
+                    Register
+                </button>
+
+            </form>
+
+            <p id="registerMessage"></p>
+
+            <p class="bottom-text">
+                Already have an account?
+                <a href="login.html">Login here</a>
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const registerForm =
+            document.getElementById("registerForm");
+
+        registerForm.addEventListener("submit", async function(event) {
+
+            // VERY IMPORTANT:
+            // Stop the page from refreshing
+            event.preventDefault();
+
+            const name =
+                document.getElementById("name").value;
+
+            const email =
+                document.getElementById("email").value;
+
+            const branch =
+                document.getElementById("branch").value;
+
+            const year =
+                document.getElementById("year").value;
+
+            const skills =
+                document.getElementById("skills").value;
+
+            const achievements =
+                document.getElementById("achievements").value;
+
+            const password =
+                document.getElementById("password").value;
+
+
+            const message =
+                document.getElementById("registerMessage");
+
+
+            try {
+
+                const response = await fetch(
+                    "/api/register",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            name: name,
+                            email: email,
+                            branch: branch,
+                            year: year,
+                            skills: skills,
+                            achievements: achievements,
+                            password: password
+
+                        })
+                    }
+                );
+
+
+                const data =
+                    await response.json();
+
+
+                message.innerText =
+                    data.message;
+
+
+                if (data.success) {
+
+                    message.style.color = "green";
+
+                    // Clear form
+                    registerForm.reset();
+
+                    // Go to login after 1.5 seconds
+                    setTimeout(function() {
+
+                        window.location.href =
+                            "login.html";
+
+                    }, 1500);
+
+                } else {
+
+                    message.style.color = "red";
+
+                }
+
+            }
+            catch(error) {
+
+                console.log(error);
+
+                message.innerText =
+                    "Could not connect to server.";
+
+                message.style.color = "red";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

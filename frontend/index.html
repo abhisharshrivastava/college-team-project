@@ -1,123 +1,765 @@
 
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Project Team Finder</title>
-
-    <link rel="stylesheet" href="style.css">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync</title>
+    <link rel="stylesheet" href="style2.css">
 </head>
-
 
 <body>
 
-
-<header>
-
-    <h1>Project Team Finder</h1>
-
-    <p>
-        Find students with the skills you need
-    </p>
-
-</header>
-
-
-<main>
-
-
-<section class="project-box">
-
-    <h2>Enter Project Details</h2>
-
-
-    <form id="projectForm">
-
-
-        <label>
-            Project Name
-        </label>
-
-        <input
-            type="text"
-            id="projectName"
-            placeholder="Example: AI Attendance System"
-            required
+   <header>
+    <div class="logo">
+        <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRwws_sLp8wntSR1TgvG4-T4S11-CPABwGuoS339QtIhbipDKs6aVIdjDg&s"
+            alt="SkillSync Logo"
         >
+        <span>SkillSync</span>
+    </div>
+        
 
+        <nav class="main-navigation">
+            <a href="#" class="nav-link active"
+               onclick="setActiveNav(this); showHome(); return false;">Home</a>
 
-        <label>
-            Project Description
-        </label>
+            <a href="#" class="nav-link"
+               onclick="setActiveNav(this); showFindMembers(); return false;">Find Members</a>
 
-        <textarea
-            id="projectDescription"
-            placeholder="Describe your project..."
-            required
-        ></textarea>
+            <a href="#" class="nav-link"
+               onclick="setActiveNav(this); showMyProjects(); return false;">My Projects</a>
 
+               <a href="#" class="nav-link"
+   onclick="setActiveNav(this); showSection('inboxSection'); loadInbox(); return false;">
+    Inbox
+</a>
 
-        <label>
-            Required Skills
-        </label>
+           
 
-        <input
-            type="text"
-            id="skills"
-            placeholder="Python, Machine Learning, React"
-            required
-        >
+            <a href="#" class="nav-link"
+               onclick="setActiveNav(this); showInvitations(); return false;">Invitations</a>
 
-        <p class="hint">
-            Enter skills separated by commas.
+            <a href="#" class="nav-link"
+               onclick="setActiveNav(this); showSettings(); return false;">Settings</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- HOME SECTION -->
+        <section id="homeSection" class="home-page">
+
+           
+<section class="hero hero-modern">
+    <div class="hero-content">
+        <span class="hero-tag">COLLABORATE • LEARN • GROW</span>
+
+        <h1>
+            Find Your Team.<br>
+            Build Something <span>Great!</span>
+        </h1>
+
+        <p>
+            Connect with talented students, discover exciting projects,
+            and bring your ideas to life with the right team.
         </p>
 
+        <div class="hero-actions">
+            <button type="button" class="hero-find-btn"
+                    onclick="showFindMembers()">
+                Find Members →
+            </button>
 
-        <button type="submit">
-            Find Team Members
+            <button type="button" class="hero-project-btn"
+                    onclick="document.getElementById('projectName').scrollIntoView({behavior:'smooth'});">
+                Create a Project
+            </button>
+        </div>
+    </div>
+
+    <div class="hero-graphic">
+    <img
+    src=https://thumbs.dreamstime.com/b/young-professional-team-top-view-young-modern-people-smar-young-professional-team-top-view-young-modern-people-smart-115214614.jpg
+    alt="Students collaborating on a project"
+    class="team-illustration"
+>
+    <span>GREAT IDEAS START WITH GREAT TEAMS</span>
+</div>
+</section>
+
+
+<!-- HOME DASHBOARD HIGHLIGHTS -->
+<div class="home-stats">
+
+    <div class="home-stat-card">
+        <div class="stat-icon blue-icon">♟</div>
+        <div>
+            <h3>Find Students</h3>
+            <p>Connect with college peers</p>
+        </div>
+    </div>
+
+    <div class="home-stat-card">
+        <div class="stat-icon teal-icon">🚀</div>
+        <div>
+            <h3>Create Projects</h3>
+            <p>Turn ideas into reality</p>
+        </div>
+    </div>
+
+    <div class="home-stat-card">
+        <div class="stat-icon mint-icon">🤝</div>
+        <div>
+            <h3>Build Teams</h3>
+            <p>Work together and grow</p>
+        </div>
+    </div>
+
+    <div class="home-stat-card">
+        <div class="stat-icon coral-icon">★</div>
+        <div>
+            <h3>Share Skills</h3>
+            <p>Learn from one another</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- HOME INFORMATION PANELS -->
+<div class="home-dashboard-grid">
+
+    <div class="home-dashboard-card search-dashboard">
+        <div class="dashboard-card-heading">
+            <span>⌕</span>
+            <h3>Find Your Perfect Team</h3>
+        </div>
+
+        <p>Search for students based on their skills and interests.</p>
+
+        <button type="button" onclick="showFindMembers()">
+            Explore Members →
+        </button>
+    </div>
+
+    <div class="home-dashboard-card skills-dashboard">
+        <div class="dashboard-card-heading">
+            <span>✦</span>
+            <h3>Popular Skills</h3>
+        </div>
+
+        <div class="popular-skill-list">
+            <span>Python</span>
+            <span>Java</span>
+            <span>Web Development</span>
+            <span>Data Science</span>
+            <span>Machine Learning</span>
+            <span>AI</span>
+        </div>
+    </div>
+
+    <div class="home-dashboard-card projects-dashboard">
+        <div class="dashboard-card-heading">
+            <span>▣</span>
+            <h3>Start a Project</h3>
+        </div>
+
+        <p>Have an idea? Create a project, select required skills and find matching students.</p>
+
+        <button type="button" onclick="document.getElementById('projectName').scrollIntoView({behavior:'smooth'});">
+            Create Project →
+        </button>
+    </div>
+
+</div>
+
+
+
+            <!-- PROJECT FORM: ONLY ONE COPY -->
+            <section class="project-section project-modern">
+
+                <div class="project-heading">
+                    <div>
+                        <span class="section-eyebrow">START SOMETHING NEW</span>
+                        <h2>Create Your Project</h2>
+                        <p>Enter your project details and find students with the skills you need.</p>
+                    </div>
+                    <div class="project-heading-icon">✎</div>
+                </div>
+
+                <div class="project-fields">
+
+                    <div class="form-group">
+                        <label for="projectName">Project Name</label>
+                        <input type="text" id="projectName"
+                               placeholder="Enter your project name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectDescription">Project Description</label>
+                        <textarea id="projectDescription"
+                                  placeholder="Describe your idea, goals and what you want to build..."
+                                  rows="5"></textarea>
+                    </div>
+
+                    <div class="form-group team-size-group">
+                        <label for="teamSize">Team Size</label>
+                        <input type="number" id="teamSize"
+                               min="1" max="20" value="3">
+                    </div>
+
+                </div>
+
+                <div class="skill-action">
+                    <div>
+                        <h3>Find the skills your project needs</h3>
+                        <p>Get suggestions based on your project description.</p>
+                    </div>
+
+                    <button type="button" class="recommend-btn"
+                            onclick="recommendSkills()">
+                        Recommend Skills
+                    </button>
+                </div>
+
+                <div class="skills-section">
+                    <h3>Recommended Skills</h3>
+                    <div id="recommendedSkills" class="skills-container">
+                        <p class="empty">Skills will appear here...</p>
+                    </div>
+                </div>
+
+                <div class="add-skill">
+                    <h3>Add Your Own Skill</h3>
+                    <div class="skill-input">
+                        <input type="text" id="customSkill"
+                               placeholder="Example: React">
+                        <button type="button" onclick="addCustomSkill()">
+                            + Add Skill
+                        </button>
+                    </div>
+                </div>
+
+                <div class="skills-section">
+                    <h3>Required Skills</h3>
+                    <div id="selectedSkills" class="skills-container">
+                        <p class="empty">No skills selected yet.</p>
+                    </div>
+                </div>
+
+                <div class="project-actions">
+                    <button type="button" class="create-btn"
+                            onclick="createProject()">
+                        Create Project
+                    </button>
+
+                    <button type="button" class="find-btn"
+                            onclick="findStudents()">
+                        Find Matching Students
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- STUDENT RESULTS -->
+            <section id="studentSection" class="student-section">
+                <div class="results-heading">
+                    <span class="section-eyebrow">BUILD YOUR TEAM</span>
+                    <h2>Recommended Team Members</h2>
+                </div>
+
+                <div id="studentResults" class="student-grid"></div>
+            </section>
+
+        </section>
+        <!-- END HOME SECTION -->
+
+
+        <!-- INVITATIONS SECTION -->
+       
+<section id="invitationSection"
+         class="student-section invitation-page"
+         style="display: none;">
+
+    <div class="invitation-hero">
+
+        <div class="invitation-intro">
+
+            <span class="invitation-tag">YOUR TEAM CONNECTIONS</span>
+
+            <h2>My Invitations</h2>
+
+            <p>
+                Discover project opportunities, connect with fellow
+                students and become part of something great.
+            </p>
+
+            <div class="invitation-info">
+                <span>Connect with students</span>
+                <span>Collaborate on projects</span>
+            </div>
+
+        </div>
+
+        <div class="invitation-illustration">
+
+            <img
+                src="images/invitations-team.png"
+                alt="Students receiving project invitations"
+            >
+
+        </div>
+
+    </div>
+
+    <div class="invitation-list-area">
+
+        <div class="invitation-list-heading">
+            <h3>Received Invitations</h3>
+            <p>Review your project invitations below.</p>
+        </div>
+
+        <div id="invitationResults" class="student-grid"></div>
+
+    </div>
+
+</section>
+
+
+       
+
+
+        <!-- MY PROJECTS SECTION -->
+        <section id="myProjectsSection"
+                 class="student-section"
+                 style="display: none;">
+
+            <h2>My Projects</h2>
+
+            <div id="myProjectsResults">
+                <p>Projects will appear here.</p>
+            </div>
+
+        </section>
+
+
+<section id="inboxSection"
+         class="student-section"
+         style="display: none;">
+
+    <h2>Inbox</h2>
+
+    <p>Your project group conversations will appear here.</p>
+
+    <div id="inboxProjects"></div>
+
+    <div id="projectChat" style="display: none;">
+
+        <h3 id="chatProjectName">Project Chat</h3>
+
+        <div id="chatMessages"></div>
+
+        <input
+            type="text"
+            id="chatMessageInput"
+            placeholder="Type your message..."
+        >
+
+        <button type="button" onclick="sendChatMessage()">
+            Send
         </button>
 
-
-    </form>
-
-</section>
-
-
-
-<section id="skillsSection"
-         class="results">
-
-    <h2>Required Skills</h2>
-
-    <div id="requiredSkills"></div>
+    </div>
 
 </section>
 
 
 
-<section id="studentsSection"
-         class="results">
+        <!-- FIND MEMBERS SECTION -->
+       
+<section id="findMembersSection"
+         class="student-section find-members-page"
+         style="display: none;">
 
-    <h2>Matching Students</h2>
+    <div class="find-hero">
 
-    <div id="studentsContainer"></div>
+        <!-- Left content -->
+        <div class="find-hero-content">
+
+            <span class="find-tag">TEAM DISCOVERY</span>
+
+            <h2>Find Your Perfect<br>
+                Project Teammates.
+            </h2>
+
+            <p class="find-description">
+                Connect with talented college students,
+                discover new skills and build amazing
+                projects together.
+            </p>
+
+            <div class="find-search-box">
+
+                <label for="memberSkillSearch">
+                    Search by skill
+                </label>
+
+                <div class="find-search-row">
+
+                    <input
+                        type="text"
+                        id="memberSkillSearch"
+                        placeholder="e.g. JavaScript, C++, Python"
+                    >
+
+                    <button
+                        type="button"
+                        class="find-btn"
+                        onclick="findMembersBySkill()">
+                        Search Members
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="find-benefits">
+                <span>✓ Skill-based matching</span>
+                <span>✓ College student community</span>
+            </div>
+
+        </div>
+
+        <!-- Right illustration -->
+        <div class="find-hero-image">
+
+            <img
+                src="https://img.magnific.com/free-vector/employee-group-portrait-illustration_74855-5495.jpg?semt=ais_hybrid&w=740&q=80"
+                alt="Illustration of a team working together"
+            >
+
+        </div>
+
+    </div>
+
+    <!-- Search results -->
+    <div class="find-results-section">
+
+        <div class="find-results-heading">
+            <h3>Student Matches</h3>
+            <p>Explore students who match your required skills.</p>
+        </div>
+
+        <div id="memberResults" class="student-grid"></div>
+
+    </div>
 
 </section>
 
 
-</main>
+
+        <!-- SETTINGS SECTION -->
+        <section id="settingsSection"
+                 class="student-section"
+                 style="display: none;">
+
+            <div class="settings-page">
+
+                <div class="settings-header">
+                    <div>
+                        <p class="settings-breadcrumb">HOME / ACCOUNT</p>
+                        <h2>Account Settings</h2>
+                        <p>Manage your account and team preferences</p>
+                    </div>
+                </div>
+
+                <div class="settings-layout">
+
+                    <!-- SETTINGS SIDEBAR -->
+                    <aside class="settings-sidebar">
+
+                        <div class="settings-user-heading">
+                            <div class="settings-avatar">U</div>
+                            <div>
+                                <h3>My Account</h3>
+                                <p>Manage your preferences</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-menu">
+
+                            <p class="settings-menu-title">ACCOUNT SETTINGS</p>
 
 
-<script src="script.js"></script>
+<a href="#" onclick="showProfile(); return false;">
+    My Profile
+</a>
+
+
+                            <a href="#" onclick="showSettingsTab('settingsAppearance'); return false;">
+                                Appearance
+                            </a>
+
+                            <a href="#" onclick="showSettingsTab('settingsNotifications'); return false;">
+                                Notifications
+                            </a>
+
+                            <a href="#" onclick="showSettingsTab('settingsPrivacy'); return false;">
+                                Privacy
+                            </a>
+
+                            <a href="#" onclick="showSettingsTab('settingsTeam'); return false;">
+                                Team Preferences
+                            </a>
+
+                            <p class="settings-menu-title">ACCOUNT</p>
+
+                            <button type="button" onclick="showProfile()">
+                                Edit Profile
+                            </button>
+
+                            <button type="button" class="settings-logout"
+                                    onclick="logout()">
+                                Logout
+                            </button>
+
+                        </div>
+                    </aside>
+
+
+                    <!-- SETTINGS CONTENT -->
+                    <div class="settings-content">
+
+
+<!-- MY PROFILE -->
+<div class="settings-panel" id="settingsProfile">
+    <div class="settings-panel-heading">
+        <h3>My Profile</h3>
+        <p>Manage your personal information and profile picture.</p>
+    </div>
+
+    <div id="profileContent">
+        <p>Loading profile...</p>
+    </div>
+</div>
+
+
+                        <!-- APPEARANCE -->
+                        <div class="settings-panel" id="settingsAppearance">
+
+                            <div class="settings-panel-heading">
+                                <h3>Appearance</h3>
+                                <p>Customize how your workspace looks.</p>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="theme">Choose Theme</label>
+                                <select id="theme">
+                                    <option value="dark">Dark</option>
+                                    <option value="light">Light</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+
+                        <!-- NOTIFICATIONS -->
+                        <div class="settings-panel" id="settingsNotifications">
+
+                            <div class="settings-panel-heading">
+                                <h3>Notifications</h3>
+                                <p>Choose which updates you want to receive.</p>
+                            </div>
+
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Project Invitations</strong>
+                                    <p>Get notified when someone invites you.</p>
+                                </div>
+
+                                <label class="settings-switch">
+                                    <input type="checkbox" id="notifyInvitations">
+                                    <span></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Team Updates</strong>
+                                    <p>Stay updated about your team activities.</p>
+                                </div>
+
+                                <label class="settings-switch">
+                                    <input type="checkbox" id="notifyTeamUpdates">
+                                    <span></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Project Deadlines</strong>
+                                    <p>Receive important project deadline updates.</p>
+                                </div>
+
+                                <label class="settings-switch">
+                                    <input type="checkbox" id="notifyDeadlines">
+                                    <span></span>
+                                </label>
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRIVACY -->
+                        <div class="settings-panel" id="settingsPrivacy">
+
+                            <div class="settings-panel-heading">
+                                <h3>Privacy</h3>
+                                <p>Control who can see your information.</p>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="profileVisibility">Profile Visibility</label>
+                                <select id="profileVisibility">
+                                    <option value="college">College only</option>
+                                    <option value="private">Private</option>
+                                    <option value="public">Public</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Show Email Address</strong>
+                                    <p>Allow others to see your email on your profile.</p>
+                                </div>
+
+                                <label class="settings-switch">
+                                    <input type="checkbox" id="showEmail">
+                                    <span></span>
+                                </label>
+                            </div>
+
+                        </div>
+
+
+                        <!-- TEAM PREFERENCES -->
+                        <div class="settings-panel" id="settingsTeam">
+
+                            <div class="settings-panel-heading">
+                                <h3>Team Preferences</h3>
+                                <p>Tell us what kind of team you want to join.</p>
+                            </div>
+
+                            <div class="settings-form-grid">
+
+                                <div class="settings-field">
+                                    <label for="preferredDomains">Preferred Domains</label>
+                                    <input type="text" id="preferredDomains"
+                                           placeholder="Web Development, AI, Cybersecurity">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="preferredTechnologies">Preferred Technologies</label>
+                                    <input type="text" id="preferredTechnologies"
+                                           placeholder="HTML, CSS, JavaScript, Python">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="preferredTeamSize">Preferred Team Size</label>
+                                    <input type="number" id="preferredTeamSize"
+                                           min="1" max="20" value="4">
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="experienceLevel">Experience Level</label>
+                                    <select id="experienceLevel">
+                                        <option value="beginner">Beginner</option>
+                                        <option value="intermediate">Intermediate</option>
+                                        <option value="advanced">Advanced</option>
+                                    </select>
+                                </div>
+
+                                <div class="settings-field">
+                                    <label for="availability">Availability</label>
+                                    <select id="availability">
+                                        <option value="flexible">Flexible</option>
+                                        <option value="weekdays">Weekdays</option>
+                                        <option value="weekends">Weekends</option>
+                                    </select>
+                                </div>
+
+                            </div>
+                        </div>
+
+
+                        <!-- SAVE SETTINGS -->
+                        <div class="settings-save-area">
+                            <p id="settingsMessage"></p>
+
+                            <button type="button" class="settings-save-btn"
+                                    onclick="saveSettings()">
+                                SAVE SETTINGS
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        <!-- END SETTINGS SECTION -->
+
+    </main>
+
+    <!-- LOAD YOUR EXISTING JAVASCRIPT -->
+    <script src="script.js"></script>
+
+    <!-- PROFILE PICTURE HANDLER -->
+    <script>
+    function handleProfilePictureChange(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select an image file.");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            const preview = document.getElementById("profilePicturePreview");
+
+            if (!preview) {
+                alert("Profile picture preview was not found.");
+                return;
+            }
+
+            preview.src = reader.result;
+            preview.style.display = "block";
+
+            const student =
+                JSON.parse(localStorage.getItem("student") || "null") ||
+                JSON.parse(localStorage.getItem("loggedInStudent") || "null");
+
+            const studentId = student?.id || localStorage.getItem("studentId");
+
+            if (studentId) {
+                try {
+                    localStorage.setItem(
+                        `profilePicture_${studentId}`,
+                        reader.result
+                    );
+                } catch (error) {
+                    alert("Image is too large. Please choose a smaller image.");
+                }
+            }
+        };
+
+        reader.readAsDataURL(file);
+    }
+    </script>
 
 </body>
-
 </html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Project - College Team Finder</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <div class="logo">
+        College Team Finder
+    </div>
+
+    <div class="nav-links">
+
+        <a href="index.html">Home</a>
+
+        <a href="profile.html">Profile</a>
+
+        <a href="project.html">Create Project</a>
+
+        <a href="invitations.html">Invitations</a>
+
+        <a href="login.html" onclick="logout()">
+            Logout
+        </a>
+
+    </div>
+
+</nav>
+
+
+<!-- ==========================================
+     CREATE PROJECT
+========================================== -->
+
+<div class="form-container">
+
+    <div class="form-card">
+
+        <h1>Create Your Project</h1>
+
+        <p class="form-subtitle">
+            Enter your project details and we'll recommend the required skills.
+        </p>
+
+
+        <form id="projectForm">
+
+            <label>Project Name</label>
+
+            <input
+                type="text"
+                id="projectName"
+                placeholder="Example: College Event Management System"
+                required
+            >
+
+
+            <label>Project Description</label>
+
+            <textarea
+                id="projectDescription"
+                rows="6"
+                placeholder="Describe what your project will do..."
+                required
+            ></textarea>
+
+            <label>Team Size</label>
+
+<input
+    type="number"
+    id="teamSize"
+    min="2"
+    max="10"
+    value="4"
+    required
+>
+
+<p style="font-size:14px;">
+    Enter the total number of students required for this project.
+</p>
+
+
+            <button
+                type="button"
+                class="btn full-btn"
+                onclick="recommendSkills()"
+            >
+                Recommend Skills
+            </button>
+
+
+            <!-- Recommended skills -->
+
+            <div
+                id="skillsBox"
+                style="display:none; margin-top:20px;"
+            >
+
+                <label>Recommended Skills</label>
+
+                <textarea
+                    id="requiredSkills"
+                    rows="4"
+                ></textarea>
+
+                <p style="font-size:14px;">
+                    You can edit the recommended skills if needed.
+                </p>
+
+
+                <button
+                    type="submit"
+                    class="btn full-btn"
+                >
+                    Create Project
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <p id="projectMessage"></p>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     MY PROJECT TEAM
+========================================== -->
+
+<div
+    class="form-container"
+    id="teamSection"
+    style="display:none;"
+>
+
+    <div class="form-card">
+
+        <h2>My Project Team</h2>
+
+        <p>
+            Students who have accepted your project invitations
+            will appear here.
+        </p>
+
+
+        <div id="teamMessage">
+            Loading team members...
+        </div>
+
+
+        <div id="teamMembers"></div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+
+// ==========================================
+// RECOMMEND SKILLS
+// ==========================================
+
+function recommendSkills() {
+
+    const description =
+        document
+            .getElementById("projectDescription")
+            .value
+            .toLowerCase();
+
+
+    let skills = [];
+
+
+    // Website / Frontend
+
+    if (
+        description.includes("website") ||
+        description.includes("web") ||
+        description.includes("frontend") ||
+        description.includes("front end")
+    ) {
+
+        skills.push(
+            "HTML",
+            "CSS",
+            "JavaScript"
+        );
+
+    }
+
+
+    // Backend
+
+    if (
+        description.includes("backend") ||
+        description.includes("server") ||
+        description.includes("api")
+    ) {
+
+        skills.push(
+            "Node.js",
+            "Express.js"
+        );
+
+    }
+
+
+    // Database
+
+    if (
+        description.includes("database") ||
+        description.includes("data") ||
+        description.includes("mysql")
+    ) {
+
+        skills.push(
+            "MySQL",
+            "SQL"
+        );
+
+    }
+
+
+    // Mobile
+
+    if (
+        description.includes("android") ||
+        description.includes("mobile") ||
+        description.includes("app")
+    ) {
+
+        skills.push(
+            "Android",
+            "Java",
+            "Kotlin"
+        );
+
+    }
+
+
+    // AI / Machine Learning
+
+    if (
+        description.includes("artificial intelligence") ||
+        description.includes(" ai ") ||
+        description.includes("machine learning") ||
+        description.includes("ml")
+    ) {
+
+        skills.push(
+            "Python",
+            "Machine Learning",
+            "Artificial Intelligence"
+        );
+
+    }
+
+
+    // Python
+
+    if (description.includes("python")) {
+
+        skills.push("Python");
+
+    }
+
+
+    // Java
+
+    if (description.includes("java")) {
+
+        skills.push("Java");
+
+    }
+
+
+    // C++
+
+    if (
+        description.includes("c++") ||
+        description.includes("cpp")
+    ) {
+
+        skills.push("C++");
+
+    }
+
+
+    // Cyber Security
+
+    if (
+        description.includes("cyber") ||
+        description.includes("security")
+    ) {
+
+        skills.push(
+            "Cyber Security",
+            "Networking",
+            "Linux"
+        );
+
+    }
+
+
+    // Chatbot
+
+    if (description.includes("chatbot")) {
+
+        skills.push(
+            "Python",
+            "Artificial Intelligence",
+            "Natural Language Processing"
+        );
+
+    }
+
+
+    // Remove duplicates
+
+    skills = [...new Set(skills)];
+
+
+    // Default skills
+
+    if (skills.length === 0) {
+
+        skills = [
+            "Programming",
+            "Problem Solving",
+            "Communication"
+        ];
+
+    }
+
+
+    document.getElementById("requiredSkills").value =
+        skills.join(", ");
+
+
+    document.getElementById("skillsBox").style.display =
+        "block";
+
+}
+
+
+
+// ==========================================
+// CREATE PROJECT
+// ==========================================
+
+document
+    .getElementById("projectForm")
+    .addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+
+            const savedStudent =
+                localStorage.getItem("student");
+
+
+            if (!savedStudent) {
+
+                window.location.href =
+                    "login.html";
+
+                return;
+
+            }
+
+
+            const student =
+                JSON.parse(savedStudent);
+
+
+            const projectName =
+                document
+                    .getElementById("projectName")
+                    .value;
+
+
+            const description =
+                document
+                    .getElementById("projectDescription")
+                    .value;
+
+
+            const requiredSkills =
+                document
+                    .getElementById("requiredSkills")
+                    .value;
+
+                    const teamSize =
+    document
+        .getElementById("teamSize")
+        .value;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/projects",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                           body: JSON.stringify({
+
+    student_id:
+        student.id,
+
+    project_name:
+        projectName,
+
+    description:
+        description,
+
+    required_skills:
+        requiredSkills,
+
+    team_size:
+        Number(teamSize)
+
+})
+
+
+                const data =
+                    await response.json();
+
+
+                const message =
+                    document
+                        .getElementById("projectMessage");
+
+
+                message.innerText =
+                    data.message;
+
+
+                if (data.success) {
+
+                    message.style.color =
+                        "green";
+
+
+                    // Store project ID
+                    localStorage.setItem(
+                        "currentProjectId",
+                        data.projectId
+                    );
+
+
+                    setTimeout(
+                        function() {
+
+                            window.location.href =
+                                "students.html?projectId=" +
+                                data.projectId;
+
+                        },
+                        1000
+                    );
+
+
+                } else {
+
+                    message.style.color =
+                        "red";
+
+                }
+
+
+            } catch (error) {
+
+                console.error(error);
+
+
+                document
+                    .getElementById("projectMessage")
+                    .innerText =
+                    "Could not connect to server.";
+
+            }
+
+        }
+    );
+
+
+
+// ==========================================
+// LOAD TEAM MEMBERS
+// ==========================================
+
+async function loadTeamMembers() {
+
+    const projectId =
+        localStorage.getItem("currentProjectId");
+
+
+    if (!projectId) {
+        return;
+    }
+
+
+    const teamSection =
+        document.getElementById("teamSection");
+
+
+    const teamMessage =
+        document.getElementById("teamMessage");
+
+
+    const teamMembers =
+        document.getElementById("teamMembers");
+
+
+    teamSection.style.display = "block";
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/projects/${projectId}/members`
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            teamMessage.innerText =
+                "Could not load team members.";
+
+            return;
+
+        }
+
+
+        // ==============================
+        // TEAM STATUS
+        // ==============================
+
+        const currentMembers =
+            data.current_members;
+
+        const teamSize =
+            data.team_size;
+
+        const teamFormed =
+            data.team_formed;
+
+
+        teamMessage.innerText =
+            `Team: ${currentMembers}/${teamSize} | Status: ${
+                teamFormed
+                    ? "Team Formed"
+                    : "Recruiting"
+            }`;
+
+
+        // ==============================
+        // NO MEMBERS
+        // ==============================
+
+        if (
+            !data.members ||
+            data.members.length === 0
+        ) {
+
+            teamMembers.innerHTML =
+                "<p>No team members yet.</p>";
+
+            return;
+
+        }
+
+
+        // ==============================
+        // SHOW MEMBERS
+        // ==============================
+
+        teamMembers.innerHTML = "";
+
+
+        data.members.forEach(
+            function(member) {
+
+                const card =
+                    document.createElement("div");
+
+
+                card.style.padding =
+                    "15px";
+
+                card.style.marginTop =
+                    "15px";
+
+                card.style.borderRadius =
+                    "10px";
+
+                card.style.background =
+                    "#f5f5f5";
+
+
+                card.innerHTML = `
+
+                    <h3>
+                        ${member.name}
+                    </h3>
+
+                    <p>
+                        <strong>Email:</strong>
+                        ${member.email}
+                    </p>
+
+                    <p>
+                        <strong>Branch:</strong>
+                        ${member.branch || "Not provided"}
+                    </p>
+
+                    <p>
+                        <strong>Year:</strong>
+                        ${member.year || "Not provided"}
+                    </p>
+
+                    <p>
+                        <strong>Skills:</strong>
+                        ${member.skills || "Not provided"}
+                    </p>
+
+                    <p>
+                        <strong>Achievements:</strong>
+                        ${member.achievements || "Not provided"}
+                    </p>
+
+                `;
+
+
+                teamMembers.appendChild(card);
+
+            }
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Team loading error:",
+            error
+        );
+
+
+        teamMessage.innerText =
+            "Could not connect to server.";
+
+    }
+
+}
+// ==========================================
+// LOAD TEAM WHEN PAGE OPENS
+// ==========================================
+
+loadTeamMembers();
+
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Team Members - College Team Finder</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            College Team Finder
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="profile.html">Profile</a>
+            <a href="project.html">Create Project</a>
+            <a href="invitations.html">Invitations</a>
+
+            <a href="login.html" onclick="logout()">
+                Logout
+            </a>
+        </div>
+
+    </nav>
+
+
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h1>Recommended Students</h1>
+
+            <p class="form-subtitle">
+                Students are ranked according to their matching skills.
+            </p>
+
+            <p id="pageMessage">
+                Loading recommended students...
+            </p>
+
+            <div id="studentsList"></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // =========================================
+        // GET PROJECT ID
+        // =========================================
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const projectId =
+            params.get("projectId") ||
+            localStorage.getItem("currentProjectId");
+
+
+        // =========================================
+        // CHECK LOGIN
+        // =========================================
+
+        const savedStudent =
+            localStorage.getItem("student");
+
+
+        if (!savedStudent) {
+
+            window.location.href = "login.html";
+
+        }
+
+
+        // =========================================
+        // LOAD RECOMMENDED STUDENTS
+        // =========================================
+
+        async function loadStudents() {
+
+            const message =
+                document.getElementById("pageMessage");
+
+            const list =
+                document.getElementById("studentsList");
+
+
+            if (!projectId) {
+
+                message.innerText =
+                    "No project selected. Please create a project first.";
+
+                return;
+
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    `/api/projects/${projectId}/matches`
+                );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok || !data.success) {
+
+                    message.innerText =
+                        data.message ||
+                        "Could not load recommended students.";
+
+                    return;
+
+                }
+
+
+                list.innerHTML = "";
+
+
+                // =========================================
+                // NO STUDENTS
+                // =========================================
+
+                if (
+                    !data.matches ||
+                    data.matches.length === 0
+                ) {
+
+                    message.innerText =
+                        "No other students are available.";
+
+                    return;
+
+                }
+
+
+                message.innerText =
+                    `${data.matches.length} student(s) found.`;
+
+
+                // =========================================
+                // DISPLAY STUDENTS
+                // =========================================
+
+                data.matches.forEach(student => {
+
+                    const card =
+                        document.createElement("div");
+
+
+                    card.style.padding = "20px";
+
+                    card.style.marginTop = "18px";
+
+                    card.style.border =
+                        "1px solid #ddd";
+
+                    card.style.borderRadius =
+                        "12px";
+
+                    card.style.background =
+                        "#fff";
+
+
+                    const matchingSkills =
+                        student.matchingSkills &&
+                        student.matchingSkills.length > 0
+
+                        ? student.matchingSkills.join(", ")
+
+                        : "No direct skill match";
+
+
+                    card.innerHTML = `
+
+                        <h2>
+                            ${escapeHtml(student.name)}
+                        </h2>
+
+                        <p>
+                            <strong>Email:</strong>
+                            ${escapeHtml(student.email)}
+                        </p>
+
+                        <p>
+                            <strong>Branch:</strong>
+                            ${escapeHtml(
+                                student.branch ||
+                                "Not provided"
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Year:</strong>
+                            ${escapeHtml(
+                                student.year ||
+                                "Not provided"
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Skills:</strong>
+                            ${escapeHtml(
+                                student.skills ||
+                                "Not provided"
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Matching Skills:</strong>
+                            ${escapeHtml(
+                                matchingSkills
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Achievements:</strong>
+                            ${escapeHtml(
+                                student.achievements ||
+                                "Not provided"
+                            )}
+                        </p>
+
+                        <p>
+                            <strong>Skill Match:</strong>
+                            ${student.matchCount || 0}
+                        </p>
+
+                        <button
+                            type="button"
+                            class="btn full-btn"
+                            onclick="sendInvitation(
+                                ${Number(student.id)},
+                                this
+                            )"
+                        >
+                            Send Invitation
+                        </button>
+
+                        <p class="invite-message"></p>
+
+                    `;
+
+
+                    list.appendChild(card);
+
+                });
+
+
+            } catch (error) {
+
+                console.error(
+                    "Student matching error:",
+                    error
+                );
+
+
+                message.innerText =
+                    "Could not connect to server. " +
+                    "Make sure the backend is running.";
+
+            }
+
+        }
+
+
+        // =========================================
+        // SEND INVITATION
+        // =========================================
+
+        async function sendInvitation(
+            receiverId,
+            button
+        ) {
+
+            const message =
+                button.parentElement
+                    .querySelector(
+                        ".invite-message"
+                    );
+
+
+            if (!savedStudent) {
+
+                window.location.href =
+                    "login.html";
+
+                return;
+
+            }
+
+
+            const student =
+                JSON.parse(savedStudent);
+
+
+            button.disabled = true;
+
+            button.innerText =
+                "Sending...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/invitations",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                project_id:
+                                    Number(projectId),
+
+                                sender_id:
+                                    Number(student.id),
+
+                                receiver_id:
+                                    Number(receiverId)
+
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                message.innerText =
+                    data.message ||
+                    "Invitation request completed.";
+
+
+                if (data.success) {
+
+                    message.style.color =
+                        "green";
+
+                    button.innerText =
+                        "Invitation Sent";
+
+
+                } else {
+
+                    message.style.color =
+                        "red";
+
+                    button.disabled =
+                        false;
+
+                    button.innerText =
+                        "Send Invitation";
+
+                }
+
+
+            } catch (error) {
+
+                console.error(
+                    "Invitation error:",
+                    error
+                );
+
+
+                message.innerText =
+                    "Could not connect to server.";
+
+                message.style.color =
+                    "red";
+
+
+                button.disabled =
+                    false;
+
+                button.innerText =
+                    "Send Invitation";
+
+            }
+
+        }
+
+
+        // =========================================
+        // SECURITY / HTML ESCAPE
+        // =========================================
+
+        function escapeHtml(value) {
+
+            return String(value)
+
+                .replaceAll(
+                    "&",
+                    "&amp;"
+                )
+
+                .replaceAll(
+                    "<",
+                    "&lt;"
+                )
+
+                .replaceAll(
+                    ">",
+                    "&gt;"
+                )
+
+                .replaceAll(
+                    '"',
+                    "&quot;"
+                )
+
+                .replaceAll(
+                    "'",
+                    "&#039;"
+                );
+
+        }
+
+
+        // =========================================
+        // LOGOUT
+        // =========================================
+
+        function logout() {
+
+            localStorage.removeItem(
+                "student"
+            );
+
+            localStorage.removeItem(
+                "currentProjectId"
+            );
+
+        }
+
+
+        // =========================================
+        // START
+        // =========================================
+
+        loadStudents();
+
+    </script>
+
+</body>
+
+</html>

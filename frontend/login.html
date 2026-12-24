@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - College Team Finder</title>
+    <link rel="stylesheet" href="style2.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">College Team Finder</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="register.html">Register</a>
+    </div>
+</nav>
+
+<div class="form-container">
+
+    <div class="form-card">
+
+        <h1>Welcome Back</h1>
+
+        <p class="form-subtitle">
+            Login to your College Team Finder account
+        </p>
+
+        <form id="loginForm">
+
+            <label>Email</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit" class="btn full-btn">
+                Login
+            </button>
+
+        </form>
+
+        <p id="loginMessage"></p>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="register.html">Register here</a>
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("loginMessage");
+
+    message.innerText = "Checking login...";
+
+    try {
+
+        const response = await fetch("/api/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+
+        });
+
+        const data = await response.json();
+
+        console.log("Server response:", data);
+
+        if (data.success) {
+
+            message.innerText = "Login successful!";
+            message.style.color = "green";
+
+            localStorage.setItem(
+                "student",
+                JSON.stringify(data.student)
+            );
+
+            setTimeout(function() {
+                window.location.href = "profile.html";
+            }, 1000);
+
+        } else {
+
+            message.innerText = data.message;
+            message.style.color = "red";
+
+        }
+
+    } catch (error) {
+
+        console.error("LOGIN ERROR:", error);
+
+        message.innerText = "Could not connect to server.";
+        message.style.color = "red";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

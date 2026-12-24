@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - College Team Finder</title>
+    <link rel="stylesheet" href="style2.css">
+
+    <style>
+/* =====================================
+   SKILLSYNC - PROFESSIONAL PROFILE PAGE
+===================================== */
+
+body {
+    margin: 0;
+    background: #f3f5f7 !important;
+    font-family: Arial, sans-serif;
+    color: #263445;
+}
+
+/* Main navigation */
+.navbar {
+    background: #ffffff !important;
+    min-height: 65px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e1e5e9;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.navbar .logo {
+    color: #263445 !important;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.navbar .nav-links a {
+    color: #344256 !important;
+    text-decoration: none;
+    margin-left: 25px;
+    font-weight: 600;
+}
+
+.navbar .nav-links a:hover {
+    color: #2563a6 !important;
+}
+
+/* Page container */
+.profile-page {
+    width: min(850px, calc(100% - 32px));
+    margin: 40px auto 70px;
+}
+
+/* Profile cards */
+.profile-card {
+    background: #ffffff !important;
+    color: #263445 !important;
+    padding: 35px;
+    margin-bottom: 25px;
+    border: 1px solid #e0e5eb !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.06) !important;
+}
+
+.profile-card h1,
+.profile-card h2 {
+    color: #1e293b !important;
+    margin-top: 0;
+    font-size: 27px;
+}
+
+.profile-card > p {
+    color: #687586 !important;
+    font-size: 14px;
+}
+
+/* Profile picture */
+.profile-picture-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 30px 0;
+}
+
+.profile-picture {
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #d9e1e9 !important;
+    background: #edf1f5 !important;
+}
+
+/* Hide file input */
+#profilePictureInput {
+    display: none;
+}
+
+/* Profile form layout */
+.profile-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 22px;
+}
+
+.profile-form .full-width {
+    grid-column: 1 / -1;
+}
+
+/* Labels */
+.profile-form label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #344256 !important;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Input fields */
+.profile-form input,
+.profile-form textarea {
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 13px 14px !important;
+    border: 1px solid #cbd3dd !important;
+    border-radius: 7px !important;
+    background: #ffffff !important;
+    color: #263445 !important;
+    font-size: 14px;
+    outline: none;
+    box-shadow: none !important;
+}
+
+.profile-form input {
+    min-height: 46px;
+}
+
+.profile-form textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* Input focus */
+.profile-form input:focus,
+.profile-form textarea:focus {
+    border-color: #526d88 !important;
+    box-shadow: 0 0 0 3px rgba(52,79,107,0.10) !important;
+}
+
+/* Buttons */
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.profile-actions button,
+.picture-button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #263b50 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-actions button:hover,
+.picture-button:hover {
+    background: #172a3d !important;
+}
+
+/* Messages */
+#profileMessage,
+#pictureMessage {
+    text-align: center;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* Invitations */
+.invitation-card {
+    margin: 15px 0;
+    padding: 20px;
+    border: 1px solid #e0e5eb !important;
+    border-radius: 9px;
+    background: #f8fafc !important;
+    color: #263445 !important;
+    overflow-wrap: anywhere;
+}
+
+.invitation-card h3 {
+    color: #1e293b !important;
+    margin-top: 0;
+}
+
+.invitation-card p {
+    color: #475569 !important;
+}
+
+.invitation-card button {
+    margin: 8px 8px 0 0;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    background: #263b50;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+    .profile-page {
+        width: calc(100% - 24px);
+        margin-top: 22px;
+    }
+
+    .profile-card {
+        padding: 22px 17px;
+    }
+
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-form .full-width {
+        grid-column: auto;
+    }
+
+    .navbar {
+        padding: 12px 15px;
+        flex-wrap: wrap;
+    }
+
+    .navbar .nav-links a {
+        margin-left: 10px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">College Team Finder</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="profile.html">Profile</a>
+        <a href="#" id="logoutLink">Logout</a>
+    </div>
+</nav>
+
+<main class="profile-page">
+
+    <!-- PROFILE DETAILS -->
+    <section class="profile-card">
+        <h1>My Profile</h1>
+        <p>Manage your student information and profile picture.</p>
+
+        <!-- PROFILE PICTURE -->
+        <div class="profile-picture-section">
+    <img
+        id="profilePicturePreview"
+        class="profile-picture"
+        alt="Profile picture"
+        onclick="document.getElementById('profilePictureInput').click()"
+        style="cursor: pointer;"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Crect width='140' height='140' rx='70' fill='%23202842'/%3E%3Ccircle cx='70' cy='49' r='25' fill='%239270ff'/%3E%3Cellipse cx='70' cy='119' rx='43' ry='35' fill='%239270ff'/%3E%3C/svg%3E"
+    >
+
+    <input
+        type="file"
+        id="profilePictureInput"
+        accept="image/*"
+        onchange="handleProfilePictureChange(event)"
+        hidden
+    >
+</div>
+        <!-- PROFILE FORM -->
+        <form id="profileForm">
+            <div class="profile-form">
+
+                <div>
+                    <label for="profileName">Full Name</label>
+                    <input
+                        type="text"
+                        id="profileName"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="profileEmail">Email</label>
+                    <input
+                        type="email"
+                        id="profileEmail"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="profileBranch">Branch</label>
+                    <input
+                        type="text"
+                        id="profileBranch"
+                    >
+                </div>
+
+                <div>
+                    <label for="profileYear">Year</label>
+                    <input
+                        type="text"
+                        id="profileYear"
+                    >
+                </div>
+
+                <div class="full-width">
+                    <label for="profileSkills">Skills</label>
+                    <textarea
+                        id="profileSkills"
+                        placeholder="C++, Java, HTML, CSS..."
+                    ></textarea>
+                </div>
+
+                <div class="full-width">
+                    <label for="profileAchievements">Achievements</label>
+                    <textarea
+                        id="profileAchievements"
+                        placeholder="Projects, certificates, achievements..."
+                    ></textarea>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" id="saveProfileButton">
+                    Save Profile
+                </button>
+            </div>
+
+            <p id="profileMessage" role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <!-- INVITATIONS -->
+    <section class="profile-card">
+        <h2>My Invitations</h2>
+        <p>Project invitations received from other students.</p>
+
+        <div id="invitationSection">
+            <p>Loading invitations...</p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+/* LOGIN CHECK */
+
+function getSavedStudent() {
+    try {
+        const savedStudent = localStorage.getItem("student");
+        return savedStudent ? JSON.parse(savedStudent) : null;
+    } catch (error) {
+        console.error("Could not read saved student:", error);
+        return null;
+    }
+}
+
+const currentStudent = getSavedStudent();
+
+if (!currentStudent || !currentStudent.id) {
+    window.location.href = "login.html";
+}
+
+/* LOGOUT */
+
+function logout() {
+    localStorage.removeItem("student");
+    window.location.href = "login.html";
+}
+
+document.getElementById("logoutLink").addEventListener("click", function(event) {
+    event.preventDefault();
+    logout();
+});
+
+/* LOAD PROFILE */
+
+async function loadProfile() {
+    if (!currentStudent || !currentStudent.id) return;
+
+    const message = document.getElementById("profileMessage");
+
+    try {
+        const response = await fetch(
+            `/api/student/${encodeURIComponent(currentStudent.id)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.student) {
+            message.textContent = data.message || "Could not load profile.";
+            message.style.color = "#ff7189";
+            return;
+        }
+
+        const user = data.student;
+
+        document.getElementById("profileName").value = user.name || "";
+        document.getElementById("profileEmail").value = user.email || "";
+        document.getElementById("profileBranch").value = user.branch || "";
+        document.getElementById("profileYear").value = user.year || "";
+        document.getElementById("profileSkills").value = user.skills || "";
+        document.getElementById("profileAchievements").value =
+            user.achievements || "";
+
+        localStorage.setItem(
+            "student",
+            JSON.stringify({ ...currentStudent, ...user })
+        );
+
+        message.textContent = "";
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+        message.textContent = "Could not connect to server.";
+        message.style.color = "#ff7189";
+    }
+}
+
+/* UPDATE PROFILE */
+
+document.getElementById("profileForm").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
+
+        if (!currentStudent || !currentStudent.id) {
+            logout();
+            return;
+        }
+
+        const message = document.getElementById("profileMessage");
+        const saveButton = document.getElementById("saveProfileButton");
+
+        const updatedStudent = {
+            name: document.getElementById("profileName").value.trim(),
+            email: document.getElementById("profileEmail").value.trim(),
+            branch: document.getElementById("profileBranch").value.trim(),
+            year: document.getElementById("profileYear").value.trim(),
+            skills: document.getElementById("profileSkills").value.trim(),
+            achievements: document.getElementById("profileAchievements").value.trim()
+        };
+
+        saveButton.disabled = true;
+        message.textContent = "Saving profile...";
+
+        try {
+            const response = await fetch(
+                `/api/student/${encodeURIComponent(currentStudent.id)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updatedStudent)
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Could not update profile.");
+            }
+
+            const savedStudent = {
+                ...currentStudent,
+                ...updatedStudent
+            };
+
+            localStorage.setItem("student", JSON.stringify(savedStudent));
+
+            message.textContent = data.message || "Profile updated successfully!";
+            message.style.color = "#68e4b2";
+
+        } catch (error) {
+            console.error("Profile update error:", error);
+            message.textContent = error.message || "Could not connect to server.";
+            message.style.color = "#ff7189";
+        } finally {
+            saveButton.disabled = false;
+        }
+    }
+);
+
+/* PROFILE PICTURE PREVIEW */
+
+const pictureInput = document.getElementById("profilePictureInput");
+const picturePreview = document.getElementById("profilePicturePreview");
+const pictureMessage = document.getElementById("pictureMessage");
+
+let currentPreviewURL = null;
+
+pictureInput.addEventListener("change", function() {
+    const file = this.files && this.files[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        pictureMessage.textContent =
+            "Choose a JPG, PNG, or WebP image.";
+        pictureMessage.style.color = "#ff7189";
+        this.value = "";
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        pictureMessage.textContent =
+            "Image must be smaller than 2 MB.";
+        pictureMessage.style.color = "#ff7189";
+        this.value = "";
+        return;
+    }
+
+    if (currentPreviewURL) {
+        URL.revokeObjectURL(currentPreviewURL);
+    }
+
+    currentPreviewURL = URL.createObjectURL(file);
+    picturePreview.src = currentPreviewURL;
+
+    pictureMessage.textContent =
+        "Picture preview ready. It is not permanently saved yet.";
+    pictureMessage.style.color = "#68e4b2";
+});
+
+/* LOAD INVITATIONS */
+
+async function loadInvitations() {
+    if (!currentStudent || !currentStudent.id) return;
+
+    const section = document.getElementById("invitationSection");
+    section.textContent = "Loading invitations...";
+
+    try {
+        const response = await fetch(
+            `/api/invitations/${encodeURIComponent(currentStudent.id)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            section.textContent = data.message || "Could not load invitations.";
+            return;
+        }
+
+        const invitations = data.invitations || [];
+
+        if (invitations.length === 0) {
+            section.textContent = "No invitations yet.";
+            return;
+        }
+
+        section.replaceChildren();
+
+        invitations.forEach(function(invitation) {
+            const card = document.createElement("div");
+            card.className = "invitation-card";
+
+            const title = document.createElement("h3");
+            title.textContent = invitation.project_name || "Untitled project";
+            card.appendChild(title);
+
+            function addDetail(label, value) {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                paragraph.appendChild(strong);
+                paragraph.appendChild(
+                    document.createTextNode(value || "Not provided")
+                );
+
+                card.appendChild(paragraph);
+            }
+
+            addDetail("From", invitation.sender_name);
+            addDetail("Email", invitation.sender_email);
+            addDetail(
+                "Project",
+                invitation.project_description || invitation.description
+            );
+            addDetail("Status", invitation.status);
+
+            if (
+                String(invitation.status).toLowerCase() === "pending"
+            ) {
+                const acceptButton = document.createElement("button");
+                acceptButton.type = "button";
+                acceptButton.textContent = "Accept";
+                acceptButton.addEventListener("click", function() {
+                    updateInvitation(invitation.id, "Accepted");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.type = "button";
+                rejectButton.textContent = "Reject";
+                rejectButton.addEventListener("click", function() {
+                    updateInvitation(invitation.id, "Rejected");
+                });
+
+                card.appendChild(acceptButton);
+                card.appendChild(rejectButton);
+            }
+
+            section.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Invitation loading error:", error);
+        section.textContent = "Could not connect to server.";
+    }
+}
+
+/* ACCEPT OR REJECT INVITATION */
+
+async function updateInvitation(invitationId, status) {
+    try {
+        const response = await fetch(
+            `/api/invitations/${encodeURIComponent(invitationId)}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ status: status })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || "Could not update invitation.");
+            return;
+        }
+
+        alert(
+            status === "Accepted"
+                ? "Invitation accepted!"
+                : "Invitation rejected!"
+        );
+
+        await loadInvitations();
+
+    } catch (error) {
+        console.error("Invitation update error:", error);
+        alert("Could not connect to server.");
+    }
+}
+
+/* LOAD PAGE DATA */
+
+if (currentStudent && currentStudent.id) {
+    loadProfile();
+    loadInvitations();
+}
+</script>
+
+</body>
+</html>

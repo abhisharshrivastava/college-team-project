@@ -1,0 +1,289 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Invitations</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .invitation-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .invitation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .invitation-card h3 {
+            margin-top: 0;
+        }
+
+        .invitation-card button {
+            padding: 10px 18px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .accept-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .reject-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="invitation-container">
+
+        <h1>My Invitations</h1>
+
+        <div id="message" class="message">
+            Loading invitations...
+        </div>
+
+        <div id="invitations"></div>
+
+    </div>
+
+    <script>
+
+        // Get logged-in student
+        function getStudent() {
+
+            const studentData = localStorage.getItem("student");
+
+            if (!studentData) {
+                return null;
+            }
+
+            try {
+                return JSON.parse(studentData);
+            } catch (error) {
+                console.error("Invalid student data:", error);
+                return null;
+            }
+        }
+
+
+        // Load invitations
+        async function loadInvitations() {
+
+            const student = getStudent();
+
+            console.log("Logged in student:", student);
+            alert("Logged in student ID: " + (student ? student.id : "NO STUDENT"));
+
+            if (!student || !student.id) {
+
+                document.getElementById("message").innerHTML =
+                    "Please login first.";
+
+                return;
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    `/api/invitations/${student.id}`
+                );
+
+                const data = await response.json();
+
+                console.log("Invitation response:", data);
+
+
+                if (!data.success) {
+
+                    document.getElementById("message").innerHTML =
+                        data.message || "Could not load invitations.";
+
+                    return;
+                }
+
+
+                displayInvitations(data.invitations);
+
+
+            } catch (error) {
+
+                console.error("Invitation error:", error);
+
+                document.getElementById("message").innerHTML =
+                    "Could not connect to server.";
+
+            }
+        }
+
+
+        // Display invitations
+        function displayInvitations(invitations) {
+
+            const message = document.getElementById("message");
+            const container = document.getElementById("invitations");
+
+
+            if (!invitations || invitations.length === 0) {
+
+                message.innerHTML = "No invitations yet.";
+
+                container.innerHTML = "";
+
+                return;
+            }
+
+
+            message.innerHTML =
+                `You have ${invitations.length} invitation(s).`;
+
+
+            container.innerHTML = "";
+
+
+            invitations.forEach(invitation => {
+
+                const card = document.createElement("div");
+
+                card.className = "invitation-card";
+
+
+                let buttons = "";
+
+
+                if (
+                    invitation.status &&
+                    invitation.status.toLowerCase() === "pending"
+                ) {
+
+                    buttons = `
+                        <button
+                            class="accept-btn"
+                            onclick="updateInvitation(${invitation.id}, 'Accepted')">
+                            Accept
+                        </button>
+
+                        <button
+                            class="reject-btn"
+                            onclick="updateInvitation(${invitation.id}, 'Rejected')">
+                            Reject
+                        </button>
+                    `;
+                }
+
+
+                card.innerHTML = `
+
+                    <h3>
+                        ${invitation.project_name}
+                    </h3>
+
+                    <p>
+                        ${invitation.description || ""}
+                    </p>
+
+                    <p>
+                        <strong>Invited by:</strong>
+                        ${invitation.sender_name}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        ${invitation.sender_email}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        ${invitation.status}
+                    </p>
+
+                    <div>
+                        ${buttons}
+                    </div>
+
+                `;
+
+
+                container.appendChild(card);
+
+            });
+        }
+
+
+        // Accept / Reject invitation
+        async function updateInvitation(invitationId, status) {
+
+            try {
+
+                const response = await fetch(
+                    `/api/invitations/${invitationId}`,
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            status: status
+                        })
+                    }
+                );
+
+
+                const data = await response.json();
+
+
+                alert(data.message);
+
+
+                if (data.success) {
+
+                    loadInvitations();
+
+                }
+
+            } catch (error) {
+
+                console.error("Update error:", error);
+
+                alert("Could not update invitation.");
+
+            }
+        }
+
+
+        // Start loading
+        loadInvitations();
+
+    </script>
+
+</body>
+</html>
+```
