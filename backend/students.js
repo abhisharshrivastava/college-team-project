@@ -40,5 +40,4 @@ const students = [
         achievements: ["Data Science Project"]
     }
 ];
-
 module.exports = students;

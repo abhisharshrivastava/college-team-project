@@ -911,6 +911,55 @@ return searchTerms.some(skill => studentSkills.includes(skill));
     }
 }
 
+async function findMembersByName() {
+    const input = document.getElementById("memberNameSearch");
+
+    if (!input) {
+        alert("Member name search field was not found.");
+        return;
+    }
+
+    const search = input.value.trim().toLowerCase();
+
+    if (!search) {
+        alert("Please enter a student name.");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/students");
+        const data = await readResponse(response);
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not load students.");
+        }
+
+        const currentStudent = getLoggedInStudent();
+
+        const matches = (data.students || []).filter(student => {
+
+            // Exclude the currently logged-in student
+            if (
+                currentStudent &&
+                Number(student.id) === Number(currentStudent.id)
+            ) {
+                return false;
+            }
+
+            // Match student name
+            const studentName = String(student.name || "").toLowerCase();
+
+            return studentName.includes(search);
+        });
+
+        displayMemberResults(matches);
+
+    } catch (error) {
+        console.error("Find members by name error:", error);
+        alert(error.message || "Could not find students.");
+    }
+}
+
 // ==========================================
 // DISPLAY FIND MEMBERS RESULTS
 // ==========================================
@@ -1046,7 +1095,13 @@ async function showProfile() {
     profileContent.innerHTML = "<p>Loading profile...</p>";
 
     try {
-        const response = await fetch(`/api/student/${student.id}`);
+       const token = localStorage.getItem("token");
+
+const response = await fetch(`/api/student/${student.id}`, {
+    headers: {
+        "Authorization": `Bearer ${token}`
+    }
+});
         const data = await readResponse(response);
 
         if (!response.ok || !data.success || !data.student) {
@@ -1193,9 +1248,10 @@ async function saveProfile() {
     try {
         const response = await fetch(`/api/student/${student.id}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
+           headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${localStorage.getItem("token") || ""}`
+},
             body: JSON.stringify(updatedProfile)
         });
 
@@ -1983,3 +2039,125 @@ async function sendChatMessage() {
         alert(error.message || "Unable to send message.");
     }
 }
+
+async function changePassword() {
+    const student =
+        JSON.parse(localStorage.getItem("student") || "null") ||
+        JSON.parse(localStorage.getItem("loggedInStudent") || "null");
+
+    const studentId = student?.id || localStorage.getItem("studentId");
+
+    const currentPassword =
+        document.getElementById("currentPassword").value;
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmNewPassword").value;
+
+    const message = document.getElementById("passwordMessage");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        message.textContent = "Please fill in all fields.";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        message.textContent = "New passwords do not match.";
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        message.textContent = "Password must be at least 8 characters.";
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/change-password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                studentId,
+                currentPassword,
+                newPassword
+            })
+        });
+
+        const data = await response.json();
+
+        message.textContent = data.message;
+
+        if (response.ok) {
+            document.getElementById("currentPassword").value = "";
+            document.getElementById("newPassword").value = "";
+            document.getElementById("confirmNewPassword").value = "";
+        }
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Something went wrong. Please try again.";
+    }
+}
+
+function togglePassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "🙈";
+    } else {
+        input.type = "password";
+        button.textContent = "👁";
+    }
+}
+
+function setupPasswordEyes() {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
+
+        if (input.parentElement.classList.contains("password-wrapper")) {
+            return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "password-wrapper";
+
+        input.parentNode.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "password-eye";
+        button.textContent = "👁";
+        button.setAttribute("aria-label", "Show password");
+
+        button.addEventListener("click", () => {
+            const show = input.type === "password";
+
+            input.type = show ? "text" : "password";
+            button.textContent = show ? "🙈" : "👁";
+            button.setAttribute(
+                "aria-label",
+                show ? "Hide password" : "Show password"
+            );
+        });
+
+        wrapper.appendChild(button);
+    });
+}
+
+// Run immediately
+setupPasswordEyes();
+
+// Run after page loading
+document.addEventListener("DOMContentLoaded", setupPasswordEyes);
+
+// Detect password fields added later
+const passwordObserver = new MutationObserver(setupPasswordEyes);
+
+passwordObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+});

@@ -304,7 +304,7 @@
         <div class="invitation-illustration">
 
             <img
-                src="images/invitations-team.png"
+                src=https://img.magnific.com/free-vector/woman-receiving-congratulation-messages_74855-5963.jpg?semt=ais_hybrid&w=740&q=80
                 alt="Students receiving project invitations"
             >
 
@@ -377,13 +377,13 @@
 
         <!-- FIND MEMBERS SECTION -->
        
+
 <section id="findMembersSection"
          class="student-section find-members-page"
          style="display: none;">
 
     <div class="find-hero">
 
-        <!-- Left content -->
         <div class="find-hero-content">
 
             <span class="find-tag">TEAM DISCOVERY</span>
@@ -398,10 +398,11 @@
                 projects together.
             </p>
 
+            <!-- Search by Skills -->
             <div class="find-search-box">
 
                 <label for="memberSkillSearch">
-                    Search by skill
+                    1. Search by Skills
                 </label>
 
                 <div class="find-search-row">
@@ -416,7 +417,33 @@
                         type="button"
                         class="find-btn"
                         onclick="findMembersBySkill()">
-                        Search Members
+                        Search Skills
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Search by Name -->
+            <div class="find-search-box">
+
+                <label for="memberNameSearch">
+                    2. Search by Name
+                </label>
+
+                <div class="find-search-row">
+
+                    <input
+                        type="text"
+                        id="memberNameSearch"
+                        placeholder="Enter student name"
+                    >
+
+                    <button
+                        type="button"
+                        class="find-btn"
+                        onclick="findMembersByName()">
+                        Search Name
                     </button>
 
                 </div>
@@ -425,12 +452,12 @@
 
             <div class="find-benefits">
                 <span>✓ Skill-based matching</span>
+                <span>✓ Search students by name</span>
                 <span>✓ College student community</span>
             </div>
 
         </div>
 
-        <!-- Right illustration -->
         <div class="find-hero-image">
 
             <img
@@ -442,12 +469,11 @@
 
     </div>
 
-    <!-- Search results -->
     <div class="find-results-section">
 
         <div class="find-results-heading">
             <h3>Student Matches</h3>
-            <p>Explore students who match your required skills.</p>
+            <p>Explore students and find your project teammates.</p>
         </div>
 
         <div id="memberResults" class="student-grid"></div>
@@ -455,6 +481,7 @@
     </div>
 
 </section>
+
 
 
 
@@ -544,23 +571,6 @@
 </div>
 
 
-                        <!-- APPEARANCE -->
-                        <div class="settings-panel" id="settingsAppearance">
-
-                            <div class="settings-panel-heading">
-                                <h3>Appearance</h3>
-                                <p>Customize how your workspace looks.</p>
-                            </div>
-
-                            <div class="settings-field">
-                                <label for="theme">Choose Theme</label>
-                                <select id="theme">
-                                    <option value="dark">Dark</option>
-                                    <option value="light">Light</option>
-                                </select>
-                            </div>
-
-                        </div>
 
 
                         <!-- NOTIFICATIONS -->
@@ -638,6 +648,46 @@
                                     <span></span>
                                 </label>
                             </div>
+
+                            <div class="settings-panel-heading">
+    <h3>Change Password</h3>
+    <p>Update your account password securely.</p>
+</div>
+
+<div class="settings-field">
+    <label for="currentPassword">Current Password</label>
+    <div class="password-wrapper">
+        <input type="password" id="currentPassword"
+               placeholder="Enter current password">
+        <button type="button" onclick="togglePassword('currentPassword', this)"
+                class="password-eye">👁</button>
+    </div>
+</div>
+
+<div class="settings-field">
+    <label for="newPassword">New Password</label>
+    <div class="password-wrapper">
+        <input type="password" id="newPassword"
+               placeholder="Enter new password">
+        <button type="button" onclick="togglePassword('newPassword', this)"
+                class="password-eye">👁</button>
+    </div>
+</div>
+
+<div class="settings-field">
+    <label for="confirmNewPassword">Confirm New Password</label>
+    <div class="password-wrapper">
+        <input type="password" id="confirmNewPassword"
+               placeholder="Confirm new password">
+        <button type="button" onclick="togglePassword('confirmNewPassword', this)"
+                class="password-eye">👁</button>
+    </div>
+</div>
+<button type="button" onclick="changePassword()">
+    Update Password
+</button>
+
+<p id="passwordMessage"></p>
 
                         </div>
 

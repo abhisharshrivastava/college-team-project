@@ -1,6 +1,8 @@
 const express = require("express");
 const mysql = require("mysql2/promise");
 const path = require("path");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 require("dotenv").config({
     path: path.join(__dirname, "../.env")
@@ -8,6 +10,33 @@ require("dotenv").config({
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+
+function authenticateToken(req, res, next) {
+    const authHeader = req.headers["authorization"];
+
+    const token = authHeader && authHeader.split(" ")[1];
+
+    if (!token) {
+        return res.status(401).json({
+            success: false,
+            message: "Access denied. Please log in."
+        });
+    }
+
+    jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+        if (err) {
+            return res.status(403).json({
+                success: false,
+                message: "Invalid or expired token."
+            });
+        }
+
+        req.studentId = decoded.studentId;
+        next();
+    });
+}
+
 
 app.get("/test-chat", (req, res) => {
     res.send("CHAT ROUTES ARE WORKING");
@@ -43,33 +72,36 @@ const db = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME
+    database: process.env.DB_NAME,
+
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
 
 // Test MySQL connection
+
 async function connectDatabase() {
-
     try {
-
         const connection = await db.getConnection();
 
         console.log("MySQL connected successfully!");
 
         connection.release();
 
-    } catch (error) {
+        return true;
 
+    } catch (error) {
         console.error(
             "MySQL connection failed:",
             error.message
         );
 
+        return false;
     }
-
 }
 
-connectDatabase();
 
 
 // ==========================================
@@ -89,10 +121,10 @@ app.get("/", (req, res) => {
 // REGISTER
 // ==========================================
 
+
+
 app.post("/api/register", async (req, res) => {
-
     try {
-
         const {
             name,
             email,
@@ -103,35 +135,31 @@ app.post("/api/register", async (req, res) => {
             password
         } = req.body;
 
-
+        // Step 1: Validate required fields
         if (!name || !email || !password) {
-
-            return res.json({
+            return res.status(400).json({
                 success: false,
                 message: "Name, email and password are required"
             });
-
         }
 
-
-        // Check if email already exists
+        // Step 2: Check whether email already exists
         const [existing] = await db.query(
             "SELECT id FROM students WHERE email = ?",
             [email]
         );
 
-
         if (existing.length > 0) {
-
-            return res.json({
+            return res.status(409).json({
                 success: false,
                 message: "Email already registered"
             });
-
         }
 
+        // Step 3: Hash the password using bcrypt
+        const hashedPassword = await bcrypt.hash(password, 12);
 
-        // Insert student
+        // Step 4: Insert student details into MySQL
         const [result] = await db.query(
             `INSERT INTO students
             (name, email, branch, year, skills, achievements, password_hash)
@@ -143,96 +171,171 @@ app.post("/api/register", async (req, res) => {
                 year,
                 skills || "",
                 achievements || "",
-                password
+                hashedPassword
             ]
         );
 
-
+        // Step 5: Send success response
         res.json({
             success: true,
             message: "Registration successful",
             studentId: result.insertId
         });
 
-
     } catch (error) {
-
         console.error("Register error:", error);
 
         res.status(500).json({
             success: false,
             message: "Server error during registration"
         });
-
     }
-
 });
+
+
 
 
 // ==========================================
 // LOGIN
 // ==========================================
 
+
+
 app.post("/api/login", async (req, res) => {
-
     try {
-
-        const {
-            email,
-            password
-        } = req.body;
-
+        const { email, password } = req.body;
 
         if (!email || !password) {
-
-            return res.json({
+            return res.status(400).json({
                 success: false,
                 message: "Email and password are required"
             });
-
         }
 
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                success: false,
+                message: "Server authentication is not configured"
+            });
+        }
 
+        // Find student without retrieving password hash
         const [rows] = await db.query(
-            `SELECT *
+            `SELECT id, name, email, branch, year,
+                    skills, achievements, profile_picture,
+                    password_hash
              FROM students
-             WHERE email = ?
-             AND password_hash = ?`,
-            [
-                email,
-                password
-            ]
+             WHERE email = ?`,
+            [email]
         );
 
-
         if (rows.length === 0) {
-
-            return res.json({
+            return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
-
         }
 
+        const student = rows[0];
 
-        res.json({
+        // Verify password
+        const passwordMatch = await bcrypt.compare(
+            password,
+            student.password_hash
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        // Generate JWT token
+        const token = jwt.sign(
+            { studentId: student.id },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        // Never send password hash to frontend
+        delete student.password_hash;
+
+        return res.json({
             success: true,
             message: "Login successful",
-            student: rows[0]
+            token: token,
+            student: student
         });
 
-
     } catch (error) {
-
         console.error("Login error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Server error during login"
         });
-
     }
+});
 
+
+app.post("/api/change-password", async (req, res) => {
+    try {
+        const { studentId, currentPassword, newPassword } = req.body;
+
+        if (!studentId || !currentPassword || !newPassword) {
+            return res.status(400).json({
+                message: "All fields are required."
+            });
+        }
+
+        if (Buffer.byteLength(newPassword, "utf8") < 8 ||
+            Buffer.byteLength(newPassword, "utf8") > 72) {
+            return res.status(400).json({
+                message: "New password must be 8–72 bytes long."
+            });
+        }
+
+        const [students] = await db.query(
+            "SELECT id, password_hash FROM students WHERE id = ?",
+            [studentId]
+        );
+
+        if (students.length === 0) {
+            return res.status(404).json({
+                message: "Student not found."
+            });
+        }
+
+        const isValid = await bcrypt.compare(
+            currentPassword,
+            students[0].password_hash
+        );
+
+        if (!isValid) {
+            return res.status(401).json({
+                message: "Current password is incorrect."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+        await db.query(
+            "UPDATE students SET password_hash = ? WHERE id = ?",
+            [hashedPassword, studentId]
+        );
+
+        return res.json({
+            message: "Password updated successfully."
+        });
+
+    } catch (error) {
+        console.error("Change password error:", error);
+
+        return res.status(500).json({
+            message: "Unable to update password."
+        });
+    }
 });
 
 
@@ -240,46 +343,46 @@ app.post("/api/login", async (req, res) => {
 // GET STUDENT PROFILE
 // ==========================================
 
+
 app.get("/api/student/:id", async (req, res) => {
-
     try {
-
         const studentId = req.params.id;
 
-
         const [rows] = await db.query(
-            "SELECT * FROM students WHERE id = ?",
+            `SELECT
+                id,
+                name,
+                email,
+                branch,
+                year,
+                skills,
+                achievements,
+                profile_picture
+             FROM students
+             WHERE id = ?`,
             [studentId]
         );
 
-
         if (rows.length === 0) {
-
             return res.status(404).json({
                 success: false,
                 message: "Student not found"
             });
-
         }
-
 
         res.json({
             success: true,
             student: rows[0]
         });
 
-
     } catch (error) {
-
         console.error("Profile error:", error);
 
         res.status(500).json({
             success: false,
             message: "Server error"
         });
-
     }
-
 });
 
 
@@ -288,9 +391,18 @@ app.get("/api/student/:id", async (req, res) => {
 // ==========================================
 
 
-app.put("/api/student/:id", async (req, res) => {
+
+app.put("/api/student/:id", authenticateToken, async (req, res) => {
     try {
         const studentId = req.params.id;
+
+        // Ensure students can update only their own profile
+        if (String(req.studentId) !== String(studentId)) {
+            return res.status(403).json({
+                success: false,
+                message: "You can only update your own profile."
+            });
+        }
 
         const {
             name,
@@ -302,7 +414,14 @@ app.put("/api/student/:id", async (req, res) => {
             profile_picture
         } = req.body;
 
-        await db.query(
+        if (!name || !email) {
+            return res.status(400).json({
+                success: false,
+                message: "Name and email are required."
+            });
+        }
+
+        const [result] = await db.query(
             `UPDATE students
              SET name = ?,
                  email = ?,
@@ -320,24 +439,39 @@ app.put("/api/student/:id", async (req, res) => {
                 skills,
                 achievements,
                 profile_picture || null,
-                studentId
+                req.studentId
             ]
         );
 
-        res.json({
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Student not found."
+            });
+        }
+
+        return res.json({
             success: true,
-            message: "Profile updated successfully"
+            message: "Profile updated successfully."
         });
 
     } catch (error) {
         console.error("Profile update error:", error);
 
-        res.status(500).json({
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({
+                success: false,
+                message: "This email is already registered."
+            });
+        }
+
+        return res.status(500).json({
             success: false,
-            message: "Could not update profile"
+            message: "Could not update profile."
         });
     }
 });
+
 
 
 // ==========================================
@@ -819,25 +953,36 @@ app.get("/api/invitations/:studentId", async (req, res) => {
         const studentId = req.params.studentId;
 
 
-        const [rows] = await db.query(
-            `SELECT
-                invitations.id,
-                invitations.status,
-                invitations.created_at,
-                projects.project_name,
-                projects.description,
-                students.name AS sender_name,
-                students.email AS sender_email
-                students.profile_picture AS sender_profile_picture,
-             FROM invitations
-             JOIN projects
-                ON invitations.project_id = projects.id
-             JOIN students
-                ON invitations.sender_id = students.id
-             WHERE invitations.receiver_id = ?
-             ORDER BY invitations.created_at DESC`,
-            [studentId]
-        );
+       
+const [rows] = await db.query(
+    `SELECT
+        invitations.id,
+        invitations.status,
+        invitations.created_at,
+
+        projects.project_name,
+        projects.description,
+        projects.required_skills,
+        projects.team_size,
+
+        students.name AS sender_name,
+        students.email AS sender_email,
+        students.profile_picture AS sender_profile_picture
+
+    FROM invitations
+
+    JOIN projects
+        ON invitations.project_id = projects.id
+
+    JOIN students
+        ON invitations.sender_id = students.id
+
+    WHERE invitations.receiver_id = ?
+
+    ORDER BY invitations.created_at DESC`,
+    [studentId]
+);
+
 
 
         res.json({
@@ -1164,51 +1309,6 @@ app.get("/api/projects/student/:studentId", async (req, res) => {
         });
     }
 });
-
-// ===============================
-// GET PROJECTS OF A STUDENT
-// ===============================
-app.get("/api/projects/student/:studentId", async (req, res) => {
-    try {
-        const studentId = req.params.studentId;
-
-        const [projects] = await db.query(
-            `
-            SELECT 
-                p.id,
-                p.project_name,
-                p.description,
-                p.required_skills,
-                p.team_size,
-                p.created_at,
-                CASE
-                    WHEN p.student_id = ? THEN 'Creator'
-                    ELSE 'Member'
-                END AS role
-            FROM projects p
-            INNER JOIN project_members pm
-                ON p.id = pm.project_id
-            WHERE pm.student_id = ?
-            ORDER BY p.created_at DESC
-            `,
-            [studentId, studentId]
-        );
-
-        res.json({
-            success: true,
-            projects: projects
-        });
-
-    } catch (error) {
-        console.error("Error fetching student projects:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch projects"
-        });
-    }
-});
-
 
 // ==========================================
 // START SERVER
@@ -1587,12 +1687,19 @@ console.log(
 );
 
 
+async function startServer() {
+    const connected = await connectDatabase();
 
-app.listen(PORT, () => {
+    if (!connected) {
+        console.error("Server not started because database connection failed.");
+        process.exit(1);
+    }
 
-    console.log(
-        `Server running at http://localhost:${PORT}`
-    );
+    app.listen(PORT, () => {
+        console.log(
+            `Server running at http://localhost:${PORT}`
+        );
+    });
+}
 
-});
-
+startServer();

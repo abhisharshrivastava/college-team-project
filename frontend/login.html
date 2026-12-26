@@ -99,13 +99,27 @@ document.getElementById("loginForm").addEventListener("submit", async function(e
 
         if (data.success) {
 
-            message.innerText = "Login successful!";
-            message.style.color = "green";
+    message.innerText = "Login successful!";
+    message.style.color = "green";
 
-            localStorage.setItem(
-                "student",
-                JSON.stringify(data.student)
-            );
+    // Save JWT token
+    localStorage.setItem("token", data.token);
+
+    // Save student details
+    localStorage.setItem(
+        "student",
+        JSON.stringify(data.student)
+    );
+
+    localStorage.setItem(
+        "loggedInStudent",
+        JSON.stringify(data.student)
+    );
+
+    localStorage.setItem(
+        "studentId",
+        String(data.student.id)
+    );
 
             setTimeout(function() {
                 window.location.href = "profile.html";
